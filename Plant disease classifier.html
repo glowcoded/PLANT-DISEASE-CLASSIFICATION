@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plant disease classifier</title>
+<meta name="claude:search" content="A one-page explanation of a plant leaf disease classifier built with Roboflow. It shows the three diseases it can name, the dataset behind it, how a photo becomes an answer, how to run it in Python, and its limits.">
+<style>
+/* layout: single column; clickable four-step flow is the one interactive part */
+:root{--bg:#f4f7f5;--card:#fff;--ink:#16241d;--muted:#55675d;--leaf:#1f7a4d;--line:#d5e0da;--warn:#8a5a00;--display:'Fraunces',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17221c;--ink:#e8f0eb;--muted:#a3b5aa;--leaf:#62c794;--line:#2b3b32;--warn:#e8b65a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#17221c;--ink:#e8f0eb;--muted:#a3b5aa;--leaf:#62c794;--line:#2b3b32;--warn:#e8b65a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 var(--body)}
+main{max-width:46rem;margin:auto;padding:2.5rem 1rem 4rem}h1,h2{font-family:var(--display);line-height:1.2;text-wrap:balance}h1{font-size:2.3rem;margin:0 0 .5rem}h2{font-size:1.4rem;margin:2.75rem 0 .75rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.25rem}
+pre{overflow-x:auto;margin:0;font-size:.9rem}code{font-family:ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Source+Sans+3:wght@400;600&display=swap">
+</head>
+<body>
+<main>
+<h1>Plant disease classifier</h1>
+<p>You give it a photo of a leaf. It answers with the disease it thinks the leaf has, and a confidence score.</p>
+
+<style>
+.cls{display:grid;grid-template-columns:9rem 1fr 4.5rem;gap:.75rem;align-items:center;margin:.4rem 0}
+.bar{height:.8rem;background:var(--leaf);border-radius:4px}.cls span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<h2>What it can recognize</h2>
+<div class="box">
+<div class="cls"><span>Powdery mildew</span><div><div class="bar" style="width:100%"></div></div><span>9 photos</span></div>
+<div class="cls"><span>Rust</span><div><div class="bar" style="width:100%"></div></div><span>9 photos</span></div>
+<div class="cls"><span>Early blight</span><div><div class="bar" style="width:77.8%"></div></div><span>7 photos</span></div>
+</div>
+<p>The 25 photos are split into 21 for training, 2 for validation and 2 for testing.</p>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:.75rem}
+.steps button{font:600 1rem var(--body);padding:.7rem .3rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.steps button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+@media (max-width:32rem){.steps{grid-template-columns:1fr 1fr}}
+</style>
+<h2>How it works</h2>
+<p>Select a step.</p>
+<div class="steps">
+<button type="button" aria-pressed="true" data-t="You pick a leaf photo, either a file on your computer or an https web address.">1. Photo</button>
+<button type="button" aria-pressed="false" data-t="Your code sends the photo to a Roboflow Workflow, using your private API key.">2. Send</button>
+<button type="button" aria-pressed="false" data-t="A ConvNeXt-Tiny image classification model, trained on the project photos, scores the picture.">3. Model</button>
+<button type="button" aria-pressed="false" data-t="The reply names the top disease and gives a confidence from 0 to 1.">4. Answer</button>
+</div>
+<div class="box" id="detail" aria-live="polite">You pick a leaf photo, either a file on your computer or an https web address.</div>
+
+<h2>A real result</h2>
+<p>One test photo labeled powdery mildew was sent to the workflow on 23 December 2026. These are the two parts of the reply that the code reads:</p>
+<div class="box"><pre><code>"top": "powdery mildew",
+"confidence": 1.0</code></pre></div>
+
+<h2>Run it yourself</h2>
+<p>You need Python 3.11 to 3.14, the file <code>plant_disease.py</code>, a photo named <code>leaf.jpg</code> and a Roboflow API key.</p>
+<div class="box"><pre><code>pip install inference-sdk
+
+# Windows PowerShell
+$env:ROBOFLOW_API_KEY="your_key"
+# Mac or Linux
+export ROBOFLOW_API_KEY="your_key"
+
+python plant_disease.py leaf.jpg</code></pre></div>
+
+<style>.limits{border-left:4px solid var(--warn)}.limits ul{margin:0;padding-left:1.2rem}</style>
+<h2>What to keep in mind</h2>
+<div class="box limits"><ul>
+<li>There is no "healthy" class, so a healthy leaf will still be given a disease name.</li>
+<li>25 photos is very little data. One correct test result does not show how accurate it is.</li>
+<li>Do not decide on plant treatment from this answer alone.</li>
+</ul></div>
+
+<h2>What could come next</h2>
+<p>Add many more photos in different light and backgrounds, add a healthy class, train again, and check the results on photos the model has never seen.</p>
+<p>This page explains the project. It does not classify photos.</p>
+</main>
+<script>
+const buttons=document.querySelectorAll('.steps button');
+buttons.forEach(b=>b.addEventListener('click',()=>{
+  buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.getElementById('detail').textContent=b.dataset.t;
+}));
+</script>
+</body>
+</html>
